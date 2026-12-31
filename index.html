@@ -73,7 +73,7 @@ select{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 10px;bo
 </div><button id="reset">回数を0に戻す</button></div>
 <script>{
 const $=i=>document.getElementById(i),set=$('set'),say=t=>$('msg').textContent=t;
-let ctx,out,n=0,run=0,timer=0,on=false,seen=false;
+let hits=[],ctx,out,n=0,run=0,timer=0,on=false,seen=false;
 const store={get(k){try{return localStorage.getItem('moku-'+k)}catch{return null}},put(k,v){try{localStorage.setItem('moku-'+k,v)}catch{}}};
 for(const id of['auto','sens','pitch']){const v=store.get(id);if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).addEventListener('change',()=>store.put(id,$(id).value))}
 n=+store.get('n')||0;
@@ -88,12 +88,16 @@ function tone(f,f2,vol,dur,type){const t=ctx.currentTime,o=ctx.createOscillator(
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur+.02)}
 const flash=(el,c)=>{el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c)};
 function pop(el,text){const s=document.createElement('i');s.className='pop';s.textContent=text;s.style.left=el.offsetLeft+el.offsetWidth*(.15+Math.random()*.4)+'px';s.style.top='34px';set.append(s);setTimeout(()=>s.remove(),1000)}
+/* 直近の打つ間隔の中央値＝1拍の長さ（ミリ秒） */
+function beat(){const d=hits.slice(1).map((t,i)=>t-hits[i]).sort((a,b)=>a-b);return d.length?Math.min(1000,d[d.length>>1]):500}
 function poku(v=.8){
+  const now=performance.now();if(now-hits[hits.length-1]>1500){hits=[];run=0}hits=[...hits,now].slice(-6);
   if(!audio())return;const f=+$('pitch').value;
   tone(f*1.25,f,v,.17);tone(f*2.3,f*1.9,v*.35,.07,'triangle');tone(f*4.6,f*3.5,v*.14,.025,'square');
-  flash($('moku'),'hit');pop($('moku'),'ポク');n++;run++;show();clearTimeout(timer);
-  if($('auto').value==='stop'&&run>=3)timer=setTimeout(chiin,1500);
-  if($('auto').value==='108'&&n%108===0)timer=setTimeout(chiin,500)}
+  flash($('moku'),'hit');pop($('moku'),'ポク');n++;run++;show();if($('auto').value!=='108')clearTimeout(timer);
+  /* 1拍休んで、次の拍でチーン */
+  if($('auto').value==='stop'&&run>=3)timer=setTimeout(chiin,Math.max(300,beat()*2));
+  if($('auto').value==='108'&&n%108===0)timer=setTimeout(chiin,beat())}
 function chiin(){
   clearTimeout(timer);run=0;if(!audio())return;const f=790;
   for(const[r,v,d]of[[1,.38,7],[1.003,.24,7],[2.74,.2,4],[2.75,.12,4],[5.2,.09,1.8],[8.3,.05,.7]])tone(f*r,f*r,v,d);
