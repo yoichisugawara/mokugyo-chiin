@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>振る木魚とチーン</title>
+<meta name="claude:search" content="スマホを振るとポクポク鳴る木魚と、チーンと鳴るりんの音遊びページ。木魚とりんはタップでも鳴り、振るのを止めると自動でチーンと鳴る。畳の上に木魚と金色のりんが置かれた絵で、叩いた回数を108まで数える。電子木魚、wooden fish とも呼ばれる。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{--tatami:#d8cc8a;--line:#c5b871;--ink:#2a1712;--plum:#5b2350;--red:#a8231f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--tatami);color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1{font:400 clamp(32px,8vw,48px)/1.05 "Yuji Syuku","Hiragino Mincho ProN",serif;margin:0}
+button,select{font:inherit;color:inherit;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header,.panel{max-width:760px;margin:auto;padding:20px 16px 0}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px}
+#count{font:400 40px/1 "Yuji Syuku",serif;white-space:nowrap}#count small{font-size:18px}
+.stage{background:repeating-linear-gradient(0deg,var(--tatami) 0 7px,var(--line) 7px 8px);border-block:14px solid #2f4a35;margin-top:16px}
+.set{position:relative;max-width:760px;margin:auto;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:end;padding:44px 16px 22px;gap:4px;user-select:none;-webkit-user-select:none}
+.set button{background:none;border:0;padding:0;cursor:pointer;border-radius:20px;-webkit-tap-highlight-color:transparent}
+.set svg{display:block;width:100%;overflow:visible}
+.set span{display:block;font:400 22px/1.4 "Yuji Syuku",serif}
+.body{transform-box:fill-box;transform-origin:50% 100%}
+.hit .body{animation:sq .16s}.hit .bai{animation:bai .18s}.ring .wave{animation:wave 1.8s ease-out}
+.bai{transform-box:fill-box;transform-origin:100% 0;transform:rotate(14deg)}
+.wave{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes sq{40%{transform:scale(1.04,.93)}}
+@keyframes bai{40%{transform:rotate(-6deg)}}
+@keyframes wave{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.7)}}
+.pop{position:absolute;pointer-events:none;font:400 30px/1 "Yuji Syuku",serif;color:var(--red);animation:pop 1s forwards}
+@keyframes pop{to{transform:translateY(-60px);opacity:0}}
+</style>
+<header><h1>振る木魚とチーン</h1><div id="count" aria-live="off"><b id="n">0</b><small> / 108</small></div></header>
+<div class="stage"><div class="set" id="set">
+<button id="moku" aria-label="木魚を叩く"><svg viewBox="0 0 400 320" aria-hidden="true">
+<path d="M30 268Q200 226 370 268Q396 290 368 308Q200 326 32 308Q4 290 30 268Z" fill="#5b2350"/><path d="M32 308Q200 326 368 308Q384 298 380 286Q200 312 20 286Q16 298 32 308Z" fill="#3e1537"/>
+<g class="body"><path d="M150 92Q150 42 200 42Q250 42 250 92L228 98Q226 66 200 66Q174 66 172 98Z" fill="#7a3018"/>
+<path d="M58 206C58 124 124 82 200 82S342 124 342 206C342 262 280 284 200 284S58 262 58 206Z" fill="#a94a22"/>
+<path d="M58 206C58 262 120 284 200 284S342 262 342 206C342 190 339 176 334 164C330 226 276 250 206 250C138 250 82 238 60 186Z" fill="#7a3018"/>
+<path d="M104 142C126 112 162 98 200 98" fill="none" stroke="#dd8650" stroke-width="10" stroke-linecap="round"/>
+<path d="M66 218Q200 238 334 218L333 230Q200 252 67 230Z" fill="#1f0b06"/><circle cx="68" cy="222" r="11" fill="#1f0b06"/><circle cx="332" cy="222" r="11" fill="#1f0b06"/>
+<g fill="none" stroke="#5f2210" stroke-width="6" stroke-linecap="round"><path d="M132 190a22 22 0 1 1 22-22a13 13 0 1 1-13-13"/><path d="M268 190a22 22 0 1 0-22-22a13 13 0 1 0 13-13"/><path d="M180 200q20-16 40 0M188 180q12-10 24 0"/></g></g>
+<g class="bai"><path d="M236 74L388 -14" stroke="#4a2a16" stroke-width="10" stroke-linecap="round"/><ellipse cx="234" cy="75" rx="27" ry="20" transform="rotate(-30 234 75)" fill="#f1e4c6"/><path d="M214 92Q238 98 258 72" fill="none" stroke="#c9b68c" stroke-width="6"/></g>
+</svg><span>ポク</span></button>
+<button id="rin" aria-label="りんを鳴らす"><svg viewBox="0 0 240 230" aria-hidden="true">
+<ellipse class="wave" cx="120" cy="92" rx="100" ry="50" fill="none" stroke="#a8231f" stroke-width="5"/>
+<path d="M22 184Q120 160 218 184Q236 204 214 218Q120 232 26 218Q4 204 22 184Z" fill="#a8231f"/><path d="M26 218Q120 232 214 218Q226 210 224 200Q120 222 16 200Q14 210 26 218Z" fill="#74130f"/>
+<path d="M38 92C38 158 74 188 120 188S202 158 202 92Z" fill="#dca62c"/><path d="M202 92C202 158 166 188 120 188Q98 188 80 178C146 180 172 140 176 92Z" fill="#a87512"/>
+<path d="M56 112Q62 146 82 162" fill="none" stroke="#fff0b4" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="120" cy="92" rx="82" ry="20" fill="#f3cd62"/><ellipse cx="120" cy="94" rx="70" ry="14" fill="#6d490a"/></svg><span>チーン</span></button>
+</div></div>
+<style>
+.panel{padding-bottom:36px}
+#start{width:100%;min-height:58px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:19px;cursor:pointer}
+#start.on{background:#2f4a35}
+#msg{margin:10px 0 18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{font-weight:700;font-size:15px}
+select{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:#f6efcf}
+#reset{margin-top:18px;min-height:44px;padding:0 18px;background:none;border:2px solid var(--ink);border-radius:8px;cursor:pointer}
+</style>
+<div class="panel">
+<button id="start">振って鳴らす</button>
+<p id="msg" role="status">木魚とりんはタップでも鳴ります。振るときは、周りを確かめてスマホをしっかり握ってください。</p>
+<div class="opts">
+<label for="auto">チーンの鳴らし方<select id="auto"><option value="stop">叩くのを止めたら鳴る</option><option value="108">108回ごとに鳴る</option><option value="off">タップしたときだけ</option></select></label>
+<label for="sens">振る強さ<select id="sens"><option value="7">軽く振るだけ</option><option value="12" selected>ふつう</option><option value="20">しっかり振る</option></select></label>
+<label for="pitch">木魚の大きさ<select id="pitch"><option value="520">小さい（高い音）</option><option value="370" selected>ふつう</option><option value="240">大きい（低い音）</option></select></label>
+</div><button id="reset">回数を0に戻す</button></div>
+<script>{
+const $=i=>document.getElementById(i),set=$('set'),say=t=>$('msg').textContent=t;
+let ctx,out,n=0,run=0,timer=0,on=false,seen=false;
+const store={get(k){try{return localStorage.getItem('moku-'+k)}catch{return null}},put(k,v){try{localStorage.setItem('moku-'+k,v)}catch{}}};
+for(const id of['auto','sens','pitch']){const v=store.get(id);if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).addEventListener('change',()=>store.put(id,$(id).value))}
+n=+store.get('n')||0;
+const show=()=>{$('n').textContent=n;store.put('n',n)};show();
+function audio(){
+  if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;ctx=new A();out=ctx.createDynamicsCompressor();out.connect(ctx.destination)}
+  if(ctx.state!=='running')ctx.resume().catch(()=>{});
+  return true}
+function tone(f,f2,vol,dur,type){const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(f2,t+.05);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(out);o.start(t);o.stop(t+dur+.02)}
+const flash=(el,c)=>{el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c)};
+function pop(el,text){const s=document.createElement('i');s.className='pop';s.textContent=text;s.style.left=el.offsetLeft+el.offsetWidth*(.15+Math.random()*.4)+'px';s.style.top='34px';set.append(s);setTimeout(()=>s.remove(),1000)}
+function poku(v=.8){
+  if(!audio())return;const f=+$('pitch').value;
+  tone(f*1.25,f,v,.17);tone(f*2.3,f*1.9,v*.35,.07,'triangle');tone(f*4.6,f*3.5,v*.14,.025,'square');
+  flash($('moku'),'hit');pop($('moku'),'ポク');n++;run++;show();clearTimeout(timer);
+  if($('auto').value==='stop'&&run>=3)timer=setTimeout(chiin,1500);
+  if($('auto').value==='108'&&n%108===0)timer=setTimeout(chiin,500)}
+function chiin(){
+  clearTimeout(timer);run=0;if(!audio())return;const f=790;
+  for(const[r,v,d]of[[1,.38,7],[1.003,.24,7],[2.74,.2,4],[2.75,.12,4],[5.2,.09,1.8],[8.3,.05,.7]])tone(f*r,f*r,v,d);
+  flash($('rin'),'ring');pop($('rin'),'チーン')}
+const press=(id,fn)=>{let p=0;$(id).addEventListener('pointerdown',()=>{p=Date.now();fn()});$(id).addEventListener('click',()=>{if(Date.now()-p>800){fn()}p=0})};
+press('moku',()=>poku());press('rin',chiin);
+document.addEventListener('pointerup',()=>ctx&&audio());
+$('reset').onclick=()=>{n=run=0;clearTimeout(timer);show()};
+
+let last=0,dir=[0,0,0],armed=true,grav=null;
+function move(e){
+  let a=e.acceleration,v;
+  if(a&&a.x!=null)v=[a.x,a.y,a.z];
+  else{a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const r=[a.x,a.y,a.z];grav=grav?grav.map((g,i)=>g*.9+r[i]*.1):r;v=r.map((x,i)=>x-grav[i])}
+  seen=true;if(!on)return;
+  const m=Math.hypot(...v),th=+$('sens').value,t=performance.now(),dot=v[0]*dir[0]+v[1]*dir[1]+v[2]*dir[2];
+  if(m<th*.5||dot<0)armed=true;
+  /* 同じ向きの振りだけを1打と数え、戻す動きでは鳴らさない */
+  if(m>th&&armed&&t-last>130&&(dot>0||t-last>700)){last=t;dir=v;armed=false;poku(Math.min(1,.45+m/60))}}
+const perm=window.claude?.use?Promise.resolve(window.claude.use('permissions')).catch(()=>null):Promise.resolve(null);
+let P=null,state='';
+perm.then(async p=>{P=p;if(p?.state)try{state=await p.state('motion')}catch{}});
+const none=()=>{on=false;$('start').classList.remove('on');$('start').textContent='振って鳴らす';say('ここでは動きのセンサーを使えません。スマホのSafariやChromeでこのページを開くと振って鳴らせます。タップならこのままで鳴ります。')};
+$('start').onclick=async()=>{
+  audio();
+  if(on){on=false;removeEventListener('devicemotion',move);$('start').classList.remove('on');$('start').textContent='振って鳴らす';say('振る操作を止めました。タップでは鳴ります。');return}
+  if(typeof DeviceMotionEvent==='undefined'||state==='unavailable')return none();
+  try{
+    if(P?.request&&state!=='granted'){say('動きのセンサーの許可を確認しています。許可のあとページが開き直したら、もう一度ボタンを押してください。');await P.request(['motion']);try{state=await P.state('motion')}catch{}}
+    if(DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')return none();
+  }catch{return none()}
+  seen=false;on=true;addEventListener('devicemotion',move);
+  $('start').classList.add('on');$('start').textContent='振る操作を止める';say('スマホを木の棒のように持って振ってください。');
+  setTimeout(()=>{if(on&&!seen){removeEventListener('devicemotion',move);none()}},1500)};
+}</script>
+</body></html>
