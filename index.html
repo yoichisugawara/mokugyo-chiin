@@ -73,7 +73,7 @@ select{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 10px;bo
 </div><button id="reset">回数を0に戻す</button></div>
 <script>{
 const $=i=>document.getElementById(i),set=$('set'),say=t=>$('msg').textContent=t;
-let hits=[],ctx,out,n=0,run=0,timer=0,on=false,seen=false;
+let hits=[],moved=0,ctx,out,n=0,run=0,timer=0,on=false,seen=false;
 const store={get(k){try{return localStorage.getItem('moku-'+k)}catch{return null}},put(k,v){try{localStorage.setItem('moku-'+k,v)}catch{}}};
 for(const id of['auto','sens','pitch']){const v=store.get(id);if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v;$(id).addEventListener('change',()=>store.put(id,$(id).value))}
 n=+store.get('n')||0;
@@ -90,13 +90,15 @@ const flash=(el,c)=>{el.classList.remove(c);void el.getBoundingClientRect();el.c
 function pop(el,text){const s=document.createElement('i');s.className='pop';s.textContent=text;s.style.left=el.offsetLeft+el.offsetWidth*(.15+Math.random()*.4)+'px';s.style.top='34px';set.append(s);setTimeout(()=>s.remove(),1000)}
 /* 直近の打つ間隔の中央値＝1拍の長さ（ミリ秒） */
 function beat(){const d=hits.slice(1).map((t,i)=>t-hits[i]).sort((a,b)=>a-b);return d.length?Math.min(1000,d[d.length>>1]):500}
-function poku(v=.8){
+/* 振る操作: 次の拍でチーン。まだ振っている途中なら、手が止まるまで待つ */
+function chiinWhenStill(){if(performance.now()-moved<Math.min(100,beat()*.25))timer=setTimeout(chiinWhenStill,20);else chiin()}
+function poku(v=.8,shake=false){
   const now=performance.now();if(now-hits[hits.length-1]>1500){hits=[];run=0}hits=[...hits,now].slice(-6);
   if(!audio())return;const f=+$('pitch').value;
   tone(f*1.25,f,v,.17);tone(f*2.3,f*1.9,v*.35,.07,'triangle');tone(f*4.6,f*3.5,v*.14,.025,'square');
   flash($('moku'),'hit');pop($('moku'),'ポク');n++;run++;show();if($('auto').value!=='108')clearTimeout(timer);
-  /* 1拍休んで、次の拍でチーン */
-  if($('auto').value==='stop'&&run>=3)timer=setTimeout(chiin,Math.max(300,beat()*2));
+  /* タップ: 1拍休んで、次の拍でチーン */
+  if($('auto').value==='stop'&&run>=3)timer=shake?setTimeout(chiinWhenStill,beat()):setTimeout(chiin,Math.max(300,beat()*2));
   if($('auto').value==='108'&&n%108===0)timer=setTimeout(chiin,beat())}
 function chiin(){
   clearTimeout(timer);run=0;if(!audio())return;const f=790;
@@ -115,9 +117,10 @@ function move(e){
   seen=true;if(!on)return;
   const m=Math.hypot(...v);peak=Math.max(m,peak*.96);$('bar').style.width=Math.min(100,peak/30*100)+'%';$('val').textContent=Math.round(peak);
   const th=+$('sens').value,t=performance.now(),dot=v[0]*dir[0]+v[1]*dir[1]+v[2]*dir[2];
+  if(m>th*.5)moved=t;
   if(m<th*.5||dot<0)armed=true;
   /* 同じ向きの振りだけを1打と数え、戻す動きでは鳴らさない */
-  if(m>th&&armed&&t-last>130&&(dot>0||t-last>400)){last=t;dir=v;armed=false;poku(Math.min(1,.45+m/60))}}
+  if(m>th&&armed&&t-last>130&&(dot>0||t-last>700)){last=t;dir=v;armed=false;poku(Math.min(1,.45+m/60),true)}}
 const perm=window.claude?.use?Promise.resolve(window.claude.use('permissions')).catch(()=>null):Promise.resolve(null);
 let P=null,state='';
 perm.then(async p=>{P=p;if(p?.state)try{state=await p.state('motion')}catch{}});
